@@ -356,11 +356,17 @@
   .lb-stars{ flex:none; color:var(--orange-bright); font-weight:600; }
 
   #confettiLayer{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-  .confetti-piece{ position:absolute; top:-10%; animation-name:confettiFall; animation-timing-function:ease-in; animation-fill-mode:forwards; }
-  @keyframes confettiFall{ from{ transform:translateY(0) rotate(0deg); opacity:1; } to{ transform:translateY(340px) rotate(360deg); opacity:0; } }
+  .confetti-piece{ position:absolute; top:-8%; display:block; animation-name:confettiFall; animation-timing-function:linear; animation-fill-mode:both; }
+  @keyframes confettiFall{
+    0%{ transform:translate3d(0,-10px,0) rotate(0deg) rotateX(0deg); opacity:0; }
+    8%{ opacity:1; }
+    50%{ transform:translate3d(calc(var(--sway) * .8),170px,0) rotate(calc(var(--spin) * .5)) rotateX(180deg); }
+    100%{ transform:translate3d(var(--sway),340px,0) rotate(var(--spin)) rotateX(360deg); opacity:0; }
+  }
 
-  footer.foot{ text-align:center; color:var(--text-dim); font-size:11px; margin-top:24px; opacity:.6; }
-  .footer-logo{ display:block; max-width:260px; width:72%; height:auto; margin:0 auto 10px; opacity:1; object-fit:contain; }
+  /* Footer logo: sits higher so it shows on phones, is fully transparent, and never blocks what's behind it. */
+  footer.foot{ text-align:center; color:var(--text-dim); font-size:11px; margin-top:-36px; opacity:.6; background:transparent; pointer-events:none; position:relative; top:-70px; }
+  .footer-logo{ display:block; max-width:260px; width:72%; height:auto; margin:0 auto 0; opacity:1; object-fit:contain; background:transparent; pointer-events:none; }
 
   /* 2026 arcade refresh — shared visual language with Monster Smash */
   :root{
@@ -629,6 +635,20 @@
     position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1;
     mix-blend-mode:screen;
   }
+  /* Drifting lights on the game screen: soft glows that wander across the whole screen, not only the board. */
+  .drift-light{
+    position:absolute; width:170px; height:170px; margin:-85px 0 0 -85px; border-radius:50%;
+    mix-blend-mode:screen; pointer-events:none; z-index:-1; opacity:.32; filter:blur(4px);
+    animation-timing-function:ease-in-out; animation-iteration-count:infinite; animation-direction:normal;
+  }
+  /* Each light wanders a loop through scattered points on the screen, rather than crossing toward the center. */
+  .drift-light-0{ animation-name:driftA; animation-duration:46s; }
+  .drift-light-1{ animation-name:driftB; animation-duration:58s; }
+  .drift-light-2{ animation-name:driftC; animation-duration:40s; }
+  @keyframes driftA{ 0%{left:8%;top:20%} 20%{left:70%;top:10%} 42%{left:90%;top:55%} 63%{left:30%;top:80%} 82%{left:10%;top:62%} 100%{left:8%;top:20%} }
+  @keyframes driftB{ 0%{left:85%;top:90%} 25%{left:52%;top:72%} 45%{left:14%;top:46%} 70%{left:38%;top:8%} 88%{left:82%;top:30%} 100%{left:85%;top:90%} }
+  @keyframes driftC{ 0%{left:22%;top:50%} 18%{left:95%;top:86%} 40%{left:58%;top:97%} 62%{left:4%;top:76%} 84%{left:18%;top:24%} 100%{left:22%;top:50%} }
+  @media (prefers-reduced-motion: reduce){ .drift-light{ animation:none!important; } }
   /* Cinematic orbs: a pale core that fades softly into the dark, no neon halo.
      Depth comes from --blur (out-of-focus bokeh vs. sharp pinpoints) and --peak (brightness). */
   .ghost-orb{
@@ -2029,6 +2049,15 @@
     box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1),0 0 14px rgba(var(--lv),.45),0 0 26px rgba(var(--lv),.22);
   }
 
+  /* All four game controls (back, sound, restart, info) share one hover. */
+  .game-controls-row button{ transition:transform .15s ease, filter .15s ease, box-shadow .15s ease; }
+  .game-controls-row button:hover, .game-controls-row button:focus-visible{
+    transform:translateY(-2px); filter:brightness(1.15);
+    box-shadow:inset 0 1px 0 rgba(255,244,255,.16),0 4px 0 #090216,0 0 13px rgba(176,108,255,.5),0 0 25px rgba(126,55,214,.24)!important;
+  }
+  /* The game board sits directly on the background: no dark panel behind the maze. */
+  #canvasWrapper{ background:none!important; box-shadow:none!important; border:0!important; }
+  #mazeCanvas{ background:transparent!important; box-shadow:none!important; }
   /* Level numbers and the page title use the same white as the home page. */
   #screen-levels[data-diff] .level-btn .num{
     color:#f2fcff;
@@ -2038,6 +2067,138 @@
     color:#f2fcff;
     text-shadow:0 2px 0 #210b2b,0 0 9px rgba(242,252,255,.26);
   }
+  /* Level complete: redesigned to match the level tiles and home buttons. Plum glass card, the level's color as the accent. */
+  #winModal[data-diff="easy"]{--lv:255,184,77;}
+  #winModal[data-diff="medium"]{--lv:56,239,244;}
+  #winModal[data-diff="hard"]{--lv:231,69,244;}
+  #winModal .win-card{
+    background:linear-gradient(160deg,rgba(60,28,86,.97),rgba(20,10,36,.98))!important;
+    border:1px solid rgba(255,255,255,.1)!important; border-radius:22px!important;
+    box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08),0 0 26px rgba(var(--lv),.2)!important;
+    padding:26px 22px 22px!important;
+  }
+  #winModal .win-card::before, #winModal .win-card::after{ display:none!important; }
+  #winModal .win-reward-kicker{
+    position:static!important; display:inline-block!important; background:transparent!important;
+    border:1px solid rgba(var(--lv),.5)!important; border-radius:999px!important; color:rgb(var(--lv))!important;
+    padding:4px 14px!important; font-size:11px!important; letter-spacing:.14em!important; text-shadow:none!important; box-shadow:none!important;
+  }
+  #winModal h2, #winModal #winTitle{
+    color:#f2fcff!important; font-size:34px!important; margin:14px 0 10px!important;
+    background:none!important; border:0!important; box-shadow:none!important;
+    text-shadow:0 2px 0 #210b2b,0 0 14px rgba(var(--lv),.35)!important;
+  }
+  #winModal .win-stars{ background:none!important; border:0!important; box-shadow:none!important; display:flex!important; align-items:flex-end!important; justify-content:center!important; gap:3px!important; margin:6px 0 16px!important; }
+  #winModal .win-stats{ background:none!important; border:0!important; gap:10px!important; }
+  #winModal .win-stats span{ background:rgba(12,6,24,.6)!important; border:1px solid rgba(255,255,255,.08)!important; border-radius:14px!important; }
+  #winModal .win-stats em{ color:rgb(var(--lv))!important; }
+  #winModal .win-stats strong{ color:#f2fcff!important; }
+  #winModal .win-hint{ color:rgb(var(--lv))!important; }
+  #winModal .win-actions button{
+    background:linear-gradient(160deg,rgba(60,28,86,.95),rgba(20,10,36,.97))!important;
+    border:1px solid rgba(255,255,255,.1)!important; border-radius:14px!important; color:#f2fcff!important;
+    text-shadow:0 2px 0 #210b2b!important; box-shadow:0 6px 14px rgba(0,0,0,.5)!important;
+  }
+  #winModal #nextLevelBtn{ border:1px solid rgba(var(--lv),.7)!important; box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 14px rgba(var(--lv),.25)!important; }
+  #winModal .win-actions button:hover, #winModal .win-actions button:focus-visible{
+    transform:translateY(-2px)!important; box-shadow:0 8px 16px rgba(0,0,0,.5),0 0 16px rgba(var(--lv),.4)!important;
+  }
+  /* Level complete, round 2: no boxes. Text floats on a soft glow, with a spring-in reveal. */
+  #winModal .win-card{
+    position:relative!important;
+    background:linear-gradient(160deg,rgba(60,28,86,.96),rgba(20,10,36,.98))!important;
+    border:1px solid rgba(255,255,255,.1)!important; border-radius:22px!important;
+    box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08),0 0 34px rgba(var(--lv),.45),0 0 70px rgba(var(--lv),.22)!important;
+    padding:12px 22px 20px!important;
+    animation:winRise .6s cubic-bezier(.2,.9,.3,1.1) both;
+  }
+  /* Level-complete circle: a ring grows out from the title and fades. */
+  #winModal .win-card::before{
+    content:""; display:block!important; position:absolute; left:50%; top:38%; width:120px; height:120px; margin:-60px 0 0 -60px;
+    border-radius:50%; border:2px solid rgb(var(--lv)); box-shadow:0 0 24px rgba(var(--lv),.6); pointer-events:none;
+    animation:winRing 1.1s ease-out .15s both;
+  }
+  #winModal .win-card::after{ display:none!important; }
+  #winModal .win-reward-kicker{ border:0!important; padding:0!important; background:none!important; animation:fadeUp .5s .1s both; }
+  #winModal #winTitle{
+    background:linear-gradient(100deg,#f2fcff 35%,rgb(var(--lv)) 50%,#f2fcff 65%) 0 0/250% 100%!important;
+    -webkit-background-clip:text!important; background-clip:text!important; color:transparent!important;
+    -webkit-text-fill-color:transparent!important; text-shadow:none!important;
+    filter:drop-shadow(0 0 12px rgba(var(--lv),.5));
+    animation:titleShine 1.8s ease-out .35s both;
+  }
+  /* Pumpkins sit centered across the panel, and are a bit larger than on the level tile. */
+  #winModal #winStars{ display:flex!important; width:100%!important; justify-content:center!important; align-items:flex-end!important; text-align:center!important; gap:6px!important; margin:2px 0 14px!important; }
+  #winModal #winStars img.rating-pumpkin{ height:40px!important; width:auto!important; display:block!important; }
+  /* Pumpkins laid out exactly like the level tile: the middle one up, the two outside ones lower and tilted. */
+  #winModal .win-stars > span{ display:block; margin:0; }
+  #winModal .win-stars > span:nth-child(1){ transform:translateY(6px) rotate(-7deg); }
+  #winModal .win-stars > span:nth-child(2){ transform:translateY(-4px) rotate(0deg); }
+  #winModal .win-stars > span:nth-child(3){ transform:translateY(6px) rotate(7deg); }
+  #winModal .win-stars img{ animation:popIn .6s cubic-bezier(.3,1.6,.5,1) both; }
+  #winModal .win-stars > span:nth-child(2) img{ animation-delay:.12s; }
+  #winModal .win-stars > span:nth-child(3) img{ animation-delay:.24s; }
+  #winModal .win-stats{ background:none!important; border:0!important; gap:0!important; display:flex!important; justify-content:center; }
+  #winModal .win-stats span{ background:none!important; border:0!important; border-radius:0!important; flex:1; text-align:center; animation:fadeUp .5s both; }
+  #winModal .win-stats span:nth-child(1){ animation-delay:.9s; }
+  #winModal .win-stats span:nth-child(2){ animation-delay:1s; }
+  #winModal .win-stats span:nth-child(3){ animation-delay:1.1s; }
+  #winModal .win-stats span + span{ border-left:1px solid rgba(255,255,255,.12)!important; }
+  #winModal .win-hint{ animation:fadeUp .5s 1s both; }
+  #winModal .win-actions{ display:grid!important; grid-template-columns:1fr 1fr; gap:16px 12px; align-items:center; margin-top:6px; animation:fadeUp .5s 1.2s both; }
+  #winModal .win-actions button{
+    background:none!important; border:0!important; box-shadow:none!important; border-radius:0!important;
+    color:#f2fcff!important; font-size:15px!important; letter-spacing:.12em; padding:10px 14px!important; min-height:0!important;
+    text-shadow:0 2px 0 #210b2b!important; transform:none!important;
+  }
+  /* Next level: a rounded pill across the full width, like the home buttons. */
+  #winModal #nextLevelBtn{
+    grid-column:1/-1; justify-self:stretch;
+    color:rgb(var(--lv))!important; font-size:19px!important; text-shadow:0 0 12px rgba(var(--lv),.6)!important;
+    background:linear-gradient(160deg,rgba(60,28,86,.95),rgba(20,10,36,.97))!important;
+    border:1px solid rgba(var(--lv),.7)!important; border-radius:999px!important; padding:14px 18px!important;
+    box-shadow:0 6px 14px rgba(0,0,0,.5),0 0 14px rgba(var(--lv),.25)!important;
+  }
+  /* Level select and main menu sit side by side, one on each side. */
+  #winModal #levelSelectBtn{ justify-self:end; }
+  #winModal #menuBtn{ justify-self:start; }
+  #winModal .win-actions button:hover, #winModal .win-actions button:focus-visible{
+    transform:scale(1.04)!important; text-shadow:0 0 16px rgba(var(--lv),.9)!important; filter:none!important;
+  }
+  /* Level-complete text uses the same font as the level title on the game screen. */
+  #winModal .win-card, #winModal .win-card *, #winModal .win-card #winTitle, #winModal .win-card h2{ font-family:'Berlin Sans FB Demi','Segoe UI',Arial,sans-serif!important; }
+  /* Bigger small text on the level-complete panel: stat labels, the kicker, and the hint line. */
+  #winModal .win-stats em{ font-size:12px!important; letter-spacing:.14em!important; }
+  #winModal .win-stats strong{ font-size:20px!important; }
+  #winModal .win-reward-kicker{ font-size:13px!important; }
+  #winModal .win-hint{ font-size:14px!important; }
+  /* Next level: filled in with the level's color, so it reads as the main action. */
+  #winModal #nextLevelBtn{
+    background:linear-gradient(100deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.42) 50%,rgba(255,255,255,0) 65%) 0 0/250% 100% no-repeat, linear-gradient(180deg,rgb(var(--lv)) 0%,rgba(var(--lv),.62) 100%)!important;
+    animation:nextSheen 2.8s ease-in-out infinite; color:#14081f!important;
+    text-shadow:0 1px 0 rgba(255,255,255,.35)!important; border:0!important;
+    box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 22px rgba(var(--lv),.45),inset 0 0 14px rgba(255,255,255,.5),inset 0 0 26px rgba(var(--lv),.7)!important;
+  }
+  #winModal #nextLevelBtn:hover, #winModal #nextLevelBtn:focus-visible{ filter:brightness(1.12)!important; text-shadow:0 1px 0 rgba(255,255,255,.35)!important; color:#14081f!important; }
+  /* Next level is smaller and centered. Level select and main menu are outlined pills with a thin level-colored stroke. */
+  #winModal #nextLevelBtn{ justify-self:center!important; width:auto!important; padding:11px 30px!important; font-size:16px!important; }
+  #winModal #levelSelectBtn, #winModal #menuBtn{
+    background:transparent!important; border:1.5px solid rgba(var(--lv),.75)!important; border-radius:999px!important;
+    padding:9px 20px!important; font-size:13px!important; color:#f2fcff!important; box-shadow:none!important;
+    text-shadow:0 0 8px rgba(var(--lv),.35)!important; justify-self:center!important; min-width:150px;
+  }
+  #winModal #levelSelectBtn:hover, #winModal #menuBtn:hover, #winModal #levelSelectBtn:focus-visible, #winModal #menuBtn:focus-visible{
+    border-color:rgb(var(--lv))!important; box-shadow:0 0 14px rgba(var(--lv),.35)!important;
+  }
+  /* Blurred, dimmed background behind the level-complete panel, like the home page. */
+  #winModal{ background:rgba(5,2,16,.6)!important; backdrop-filter:blur(10px)!important; -webkit-backdrop-filter:blur(10px)!important; }
+  @keyframes winRise{ from{opacity:0; transform:scale(.9) translateY(18px); filter:blur(6px);} to{opacity:1; transform:none; filter:none;} }
+  @keyframes winRing{ from{transform:scale(.2); opacity:1;} to{transform:scale(3.4); opacity:0;} }
+  @keyframes titleShine{ from{background-position:120% 0; opacity:0; transform:scale(1.08);} to{background-position:-20% 0; opacity:1; transform:none;} }
+  @keyframes popIn{ 0%{transform:scale(0) rotate(-30deg); opacity:0;} 70%{transform:scale(1.25) rotate(6deg); opacity:1;} 100%{transform:scale(1) rotate(0); opacity:1;} }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(12px);} to{opacity:1; transform:none;} }
+  @keyframes nextSheen{ 0%{background-position:120% 0,0 0;} 60%,100%{background-position:-30% 0,0 0;} }
+  @keyframes pumpkinPulse{ 0%,100%{filter:drop-shadow(0 0 8px rgba(255,126,31,.6));} 50%{filter:drop-shadow(0 0 18px rgba(255,126,31,.95));} }
 </style>
 </head>
 <body>
@@ -2133,11 +2294,11 @@
     <div id="confettiLayer"></div>
     <div class="win-reward-kicker" aria-hidden="true">PUMPKIN HAUL</div>
     <h2 id="winTitle">Level Complete!</h2>
-    <div class="win-stars" id="winStars"><span><span class="win-rating-pumpkin empty" role="img" aria-label="Empty pumpkin">🎃</span></span><span><span class="win-rating-pumpkin empty" role="img" aria-label="Empty pumpkin">🎃</span></span><span><span class="win-rating-pumpkin empty" role="img" aria-label="Empty pumpkin">🎃</span></span></div>
+    <div class="win-stars" id="winStars"></div>
     <div class="win-stats" id="winStats"><span><em>TIME</em><strong>00:00</strong></span><span><em>MOVES</em><strong>0</strong></span><span><em>PICKUPS</em><strong>0/0</strong></span></div>
     <p class="win-hint" id="winHint"></p>
     <div class="win-actions">
-      <button class="primary" id="nextLevelBtn">NEXT LEVEL <span aria-hidden="true">→</span></button>
+      <button class="primary" id="nextLevelBtn">NEXT LEVEL</button>
       <button id="levelSelectBtn">LEVEL SELECT</button>
       <button id="menuBtn">MAIN MENU</button>
     </div>
@@ -2193,6 +2354,12 @@
     crescent:{type:'creative', kind:'crescent',name:'Crescent Moon'},
     hourglass:{type:'creative',kind:'hourglass',name:'Hourglass'},
     webburst:{type:'creative',kind:'webburst',name:'Spiderweb Burst'},
+    ghostMaze:{type:'creative',kind:'ghostMaze',name:'Ghost Maze'},
+    skullHoles:{type:'creative',kind:'skullHoles',name:'Skull Maze'},
+    batWings:{type:'creative',kind:'batWings',name:'Bat Wings'},
+    spiderweb:{type:'creative',kind:'spiderweb',name:'Spider Web'},
+    pumpkinFace:{type:'creative',kind:'pumpkinFace',name:'Jack-o-Lantern'},
+    tombstone:{type:'creative',kind:'tombstone',name:'Tombstone'},
     keyhole: {type:'creative', kind:'keyhole', name:'Keyhole Crypt'},
     twins:   {type:'creative', kind:'twins',   name:'Twin Tombs'},
     crypt:   {type:'creative', kind:'crypt',   name:'Crooked Crypt'},
@@ -2230,8 +2397,8 @@
               shapes:['open','open','open','open','open','open','open','open','open','open'] },
     medium: { label:'Medium', braid:0.08, aspect:1.15, targets:[120,160,200,240,280,320,360,400,450,500],
               shapes:['crooked','crescent','hourglass','webburst','keyhole','twins','crypt','leaf','clover','eclipse'] },
-    hard:   { label:'Hard',   braid:0.14, aspect:0.8,  targets:[220,300,380,460,540,620,700,780,860,950],
-              shapes:['serpent','spiral','cauldron','eclipse','skullMask','batwing','gauntlet','trident','labyrinth','finalHex'] }
+    hard:   { label:'Hard',   braid:0.14, aspect:0.8,  targets:[330,450,570,690,810,930,1050,1170,1290,1425],
+              shapes:['tombstone','batWings','eclipse','ghostMaze','skullHoles','cauldron','pumpkinFace','finalHex','labyrinth','spiderweb'] }
   };
   const COLORS = {
     bgInactive:'#090322', floor:'#26105a',
@@ -2414,8 +2581,8 @@
             on=(radius<.92&&radius>.28)||(Math.abs(x)<.16&&Math.abs(y)<.52);
             break;
           case 'serpent': {
-            const center=.34*Math.sin((y+1)*Math.PI*1.55);
-            on=Math.abs(y)<.95&&Math.abs(x-center)<.45;
+            const center=.3*Math.sin((y+1)*Math.PI*1.55);
+            on=Math.abs(y)<.95&&Math.abs(x-center)<.7;
             break;
           }
           case 'spiral': {
@@ -2450,6 +2617,58 @@
           case 'finalHex':
             on=Math.abs(y)<.94&&Math.abs(x)<.9-.38*Math.abs(y)&&!(radius<.2&&x>.02);
             break;
+          case 'batWings': {
+            /* Bat with swept, scalloped wings, a round body, a head and two ears. No holes. */
+            const a=Math.abs(x);
+            const wing=a>.16&&a<.98&&y>-.9+.75*a&&y<.36+.5*a-.14*Math.abs(Math.sin(a*Math.PI*4));
+            const body=ellipse(x,y,0,.02,.16,.5);
+            const head=ellipse(x,y,0,-.42,.15,.16);
+            const ears=ellipse(x,y,-.1,-.62,.05,.12)||ellipse(x,y,.1,-.62,.05,.12);
+            on=wing||body||head||ears;
+            break;
+          }
+          case 'spiderweb': {
+            /* Concentric rings cut by six spokes, with an empty hub for the spider. */
+            const ang=Math.atan2(y,x);
+            on=radius<.95&&radius>.16&&(Math.floor(radius*7)%2===0||Math.abs(Math.sin(ang*3))<.3);
+            break;
+          }
+          case 'pumpkinFace': {
+            /* Jack-o'-lantern: round body and stem, with triangle eyes, a triangle nose, and a toothy mouth as holes. */
+            const inTri=(px,py,ax,ay,bx,by,cx,cy)=>{const d1=(px-ax)*(by-ay)-(bx-ax)*(py-ay), d2=(px-bx)*(cy-by)-(cx-bx)*(py-by), d3=(px-cx)*(ay-cy)-(ax-cx)*(py-cy); return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0));};
+            const body=ellipse(x,y,0,.06,.82,.74)||(Math.abs(x)<.1&&y>-.98&&y<-.6);
+            const eyeL=inTri(x,y,-.52,-.3,-.14,-.3,-.33,.04);
+            const eyeR=inTri(x,y,.14,-.3,.52,-.3,.33,.04);
+            const nose=inTri(x,y,-.09,.14,.09,.14,0,.32);
+            const mouth=y>.46&&y<.74&&Math.abs(x)<.66&&Math.floor((x+.66)*6)%2===0;
+            on=body&&!(eyeL||eyeR||nose||mouth);
+            break;
+          }
+          case 'tombstone': {
+            /* Rounded-top headstone on a base slab, with a cross cut out of the face. */
+            const arch=ellipse(x,y,0,-.25,.56,.62)&&y<-.25;
+            const slab=Math.abs(x)<.56&&y>=-.25&&y<.8;
+            const base=Math.abs(x)<.82&&y>=.8&&y<.96;
+            const cross=(Math.abs(x)<.06&&y>-.62&&y<-.12)||(Math.abs(y+.38)<.06&&Math.abs(x)<.22);
+            on=(arch||slab||base)&&!cross;
+            break;
+          }
+          case 'ghostMaze': {
+            /* A ghost: round head, straight sides, wavy hem, with two eye holes the path must go around. */
+            const hem=.9-.12*Math.abs(Math.sin(x*Math.PI*2.2));
+            const body=ellipse(x,y,0,-.2,.72,.75)||(Math.abs(x)<.72&&y>-.2&&y<hem);
+            const eyes=ellipse(x,y,-.27,-.2,.14,.16)||ellipse(x,y,.27,-.2,.14,.16);
+            on=body&&y<hem&&!eyes;
+            break;
+          }
+          case 'skullHoles': {
+            /* A skull: round cranium, square jaw, with eye sockets and a nose as holes. */
+            const cranium=ellipse(x,y,0,-.25,.78,.72);
+            const jaw=Math.abs(x)<.48&&y>.2&&y<.9;
+            const holes=ellipse(x,y,-.36,-.2,.2,.2)||ellipse(x,y,.36,-.2,.2,.2)||ellipse(x,y,0,.2,.1,.14);
+            on=(cranium||jaw)&&!holes;
+            break;
+          }
         }
         mask[r][c]=on;
       }
@@ -2773,10 +2992,30 @@
       if(gates.every(g=>Math.abs(g.a.c-edge.a.c)+Math.abs(g.a.r-edge.a.r)>3)) gates.push(edge);
     }
     const inactive=cells.filter(cell=>!cell.active).sort(()=>rng()-.5);
-    const decorativeCount=Math.min(inactive.length,creatureTarget);
+    /* Decorative bats are off too, so nothing sits outside the maze. */
+    const decorativeCount=0;
     const decorativeMonsters=inactive.slice(0,decorativeCount).map((cell,i)=>({c:cell.c,r:cell.r,kind:i%2?'chaser':'patrol',glyph:'🦇',phase:rng()*Math.PI*2}));
     const sceneryCount=Math.min(18,Math.max(7,Math.round(inactive.length*.12)));
-    const scenery=inactive.slice(decorativeCount,decorativeCount+sceneryCount).map((cell,i)=>({c:cell.c,r:cell.r,glyph:WORLDS[diffKey].scenery[i%WORLDS[diffKey].scenery.length],phase:rng()*Math.PI*2}));
+    const decorKeys=new Set(inactive.slice(0,decorativeCount).map(c=>c.c+','+c.r));
+    /* Scenery frames the maze instead of landing at random: candles and potions on the sides, chains and bones
+       on the top and bottom, skulls in the corners. Pieces are spaced apart so the border reads as one design. */
+    const edgeDist=cell=>Math.min(cell.c,cell.r,cols-1-cell.c,rows-1-cell.r);
+    const pool=inactive.filter(c=>!decorKeys.has(c.c+','+c.r)&&edgeDist(c)<=2).sort((a,b)=>(edgeDist(a)-edgeDist(b))||(rng()-.5));
+    const sceneryCells=[];
+    for(const cell of pool){
+      if(sceneryCells.length>=sceneryCount) break;
+      if(sceneryCells.every(p=>Math.abs(p.c-cell.c)+Math.abs(p.r-cell.r)>=3)) sceneryCells.push(cell);
+    }
+    const sk=WORLDS[diffKey].scenery;
+    const glyphFor=(cell,i)=>{
+      const side=cell.c<=1||cell.c>=cols-2, tb=cell.r<=1||cell.r>=rows-2;
+      if(side&&tb) return sk[2%sk.length];
+      if(side) return sk[i%2];
+      if(tb) return sk[(3+i%2)%sk.length];
+      return sk[i%sk.length];
+    };
+    /* Decorative scenery icons are off: the outside of the maze stays clean. */
+    const scenery=[];
     return {collectibles,hazards,shields,gates,scenery,decorativeMonsters};
   }
 
@@ -2786,7 +3025,7 @@
     const baseSeed = hashSeed(diffKey+'-'+levelNum+'-v3-winding');
     // Hard 1 keeps the larger, highly connected layout so players have many
     // route choices and worthwhile pickup detours instead of one funnel.
-    const target = diffKey==='hard'&&levelNum===1 ? 224 : diff.targets[levelNum-1];
+    const target = diffKey==='hard'&&levelNum===1 ? 336 : diff.targets[levelNum-1];
 
     let cols, rows, mask;
     if(shapeInfo.type!=='creative'&&!shapeInfo.glyph){
@@ -2906,8 +3145,10 @@
   function saveProgressData(data){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }catch(e){}
   }
+  /* Temporary, for review: every level is unlocked. Set to false to restore the normal level locks. */
+  const UNLOCK_ALL=false;
   function isLevelUnlocked(diffKey, levelNum){
-    if(levelNum===1) return true;
+    if(UNLOCK_ALL||levelNum===1) return true;
     const p = loadProgress();
     const prev = p[diffKey] && p[diffKey][levelNum-1];
     return !!(prev && prev.completed && (prev.bestStars||0) >= 2);
@@ -3087,7 +3328,7 @@
     for(let k=0;k<total;k++){
       const isFilled=k<filled;
       const state=isFilled?'Filled':'Empty';
-      s += `<span><img class="win-rating-pumpkin ${isFilled?'filled':'empty'}" src="${PORTAL_ICON_SRC}" alt="${state} pumpkin"></span>`;
+      s += `<span><img class="rating-pumpkin ${isFilled?'filled':'empty'}" src="${PORTAL_ICON_SRC}" alt="${state} pumpkin"></span>`;
     }
     return s;
   }
@@ -3440,31 +3681,26 @@
     const canAdvance = stars>=2 && currentLevelNum<10;
     nextBtn.style.display = canAdvance ? 'block' : 'none';
     hint.textContent = (stars<2 && currentLevelNum<10) ? 'Score 2+ stars to unlock the next level.' : '';
+    document.getElementById('winModal').dataset.diff = currentDiff;
     document.getElementById('winModal').classList.add('active');
     if(stars>1) spawnConfetti();
   }
-
   function spawnConfetti(){
     const layer = document.getElementById('confettiLayer');
     layer.innerHTML='';
-    const pieces=[
-      {img:STAR_IMG.src}, {img:STAR_ORANGE_IMG.src}, {img:STAR_RED_IMG.src}, {img:STAR_PURPLE_IMG.src},
-      {text:'🦇'}
-    ];
-    for(let i=0;i<22;i++){
-      const piece = pieces[Math.floor(Math.random()*pieces.length)];
-      const size = (14+Math.random()*14) * (piece.scale||1);
-      let el;
-      if(piece.img){
-        el = document.createElement('img');
-        el.src = piece.img;
-        el.style.width = size+'px';
-        el.style.height = size+'px';
-      }else{
-        el = document.createElement('span');
-        el.textContent = piece.text;
-        el.style.fontSize = size+'px';
-      }
+    /* Confetti: small paper strips in the game's palette that flutter and spin as they fall. */
+    const palette=['#ffb84d','#38eff4','#e745f4','#ffffff','#b56cff','#81ed43'];
+    for(let i=0;i<60;i++){
+      const el=document.createElement('span');
+      const w=5.6+Math.random()*4.8, round=Math.random()<.25;
+      el.style.width=w+'px';
+      el.style.height=(round?w:w*(1.9+Math.random()*1.1))+'px';
+      const c=palette[Math.floor(Math.random()*palette.length)];
+      el.style.background=c;
+      el.style.boxShadow=`0 0 6px ${c}, 0 0 14px ${c}`;
+      el.style.borderRadius=round?'50%':'2px';
+      el.style.setProperty('--sway',((Math.random()*2-1)*44).toFixed(0)+'px');
+      el.style.setProperty('--spin',((Math.random()*2-1)*540).toFixed(0)+'deg');
       el.className='confetti-piece';
       el.style.left = Math.random()*100+'%';
       el.style.animationDuration = (1.6+Math.random()*1.4)+'s';
@@ -3493,13 +3729,14 @@
     const cssW = level.cols*cs + MAZE_MARGIN*2, cssH = level.rows*cs + MAZE_MARGIN*2;
     sctx.setTransform(dpr,0,0,dpr,0,0);
     sctx.clearRect(0,0,cssW,cssH);
-    sctx.fillStyle = level.world.inactive;
-    sctx.fillRect(0,0, cssW, cssH);
+    /* Outside the maze stays transparent, so the background art shows around the maze. */
     sctx.translate(MAZE_MARGIN, MAZE_MARGIN);
     sctx.fillStyle = level.world.floor;
+    sctx.globalAlpha = .82; /* the maze floor is slightly see-through so the art shows faintly through it */
     for(const cell of level.cells){
       if(cell.active) sctx.fillRect(cell.c*cs, cell.r*cs, cs, cs);
     }
+    sctx.globalAlpha = 1;
     // Subtle floor texture and environmental props live outside the corridors.
     sctx.save();
     sctx.globalAlpha=.18;sctx.fillStyle=level.world.accent;
@@ -3733,14 +3970,7 @@
       ctx.restore();
     }
     drawBoo(ghostCx,ghostCy,cs*1.02,now,cueActive);
-    // Slow translucent fog keeps the board alive without covering the paths.
-    const fogT=performance.now()*.00012;
-    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=.11;
-    for(let i=0;i<3;i++){
-      const fx=((Math.sin(fogT*(i+1)+i)*.5+.5)*level.cols)*cs,fy=((Math.cos(fogT*.8+i*2)*.5+.5)*level.rows)*cs;
-      const grad=ctx.createRadialGradient(fx,fy,0,fx,fy,cs*(2.5+i));grad.addColorStop(0,i===1?'#b95bff':'#78efff');grad.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(fx,fy,cs*(2.5+i),0,Math.PI*2);ctx.fill();
-    }
-    ctx.restore();
+    /* The three drifting lights now live on the full-screen layer (the .drift-light elements), so they can reach the screen edges. */
     if(impactFlash>0){ctx.save();ctx.globalAlpha=impactFlash*.28;ctx.fillStyle='#ff356d';ctx.fillRect(0,0,level.cols*cs,level.rows*cs);ctx.restore();}
   }
 
@@ -3906,15 +4136,29 @@
     }
   })();
 
+  /* ===================== DECOR: DRIFTING LIGHTS (game screen, full screen) ===================== */
+  (function spawnDriftLights(){
+    const gameScreen=document.getElementById('screen-game');
+    if(!gameScreen) return;
+    [['120,239,255'],['185,91,255'],['120,239,255']].forEach(([rgb],i)=>{
+      const d=document.createElement('div');
+      d.className='drift-light drift-light-'+i;
+      d.setAttribute('aria-hidden','true');
+      d.style.background=`radial-gradient(circle, rgba(${rgb},.45) 0%, rgba(${rgb},.14) 40%, rgba(${rgb},0) 70%)`;
+      gameScreen.appendChild(d);
+    });
+  })();
+
   /* ===================== DECOR: GHOST ORBS (title screen) ===================== */
   (function spawnGhostOrbs(){
-    const screens = ['screen-menu','screen-levels'].map(id=>document.getElementById(id)).filter(Boolean);
+    /* Dust goes on the title, level, and game screens, so it drifts across the whole screen, not only inside the board. */
+    const screens = ['screen-menu','screen-levels','screen-game'].map(id=>document.getElementById(id)).filter(Boolean);
     const menu = screens[0];
     if(!menu) return;
-    /* The levels pages get the same fog, depth, and dust as the title screen. */
+    /* The levels page also gets the same fog and depth as the title screen. */
     for(const sel of ['.menu-fog','.menu-depth']){
       const layer = menu.querySelector(sel);
-      if(layer) for(const s of screens.slice(1)) s.insertBefore(layer.cloneNode(true), s.firstChild);
+      if(layer) document.getElementById('screen-levels').insertBefore(layer.cloneNode(true), document.getElementById('screen-levels').firstChild);
     }
     for(const screen of screens){
     const wrap = document.createElement('div');
