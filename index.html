@@ -554,7 +554,9 @@
   .game-toast{position:absolute;left:50%;top:22%;transform:translate(-50%,0);padding:8px 14px;border-radius:999px;color:white;background:linear-gradient(180deg,#7930cf,#36107c);border:2px solid #e486ff;font-family:'Berlin Sans FB Demi','Segoe UI',sans-serif;font-size:17px;text-transform:uppercase;text-shadow:0 2px #3d1264;box-shadow:0 5px 0 #17043d,0 0 18px rgba(218,92,255,.65);animation:toastRise .9s ease-out forwards;}
   .game-toast.good{background:linear-gradient(180deg,#55d84a,#198c3a);border-color:#b9ff85;text-shadow:0 2px #155626;box-shadow:0 5px 0 #0c4a25,0 0 18px rgba(112,255,83,.65);}
   .game-toast.warn{background:linear-gradient(180deg,#ff6f74,#ad1e54);border-color:#ffc0b4;text-shadow:0 2px #711131;box-shadow:0 5px 0 #4d0c2a,0 0 18px rgba(255,70,102,.65);}
-  .game-toast.start{top:17%;background:linear-gradient(180deg,#39cde3,#2761bc);border-color:#d4fcff;text-shadow:0 2px #174c87;box-shadow:0 5px 0 #102f68,0 0 22px rgba(77,231,255,.8);}
+  .game-toast.start{top:17%;background:linear-gradient(180deg,#39cde3,#2761bc);border-color:#d4fcff;text-shadow:0 2px #174c87;box-shadow:0 5px 0 #102f68,0 0 22px rgba(77,231,255,.8);animation:toastStay 2.4s ease-out forwards;}
+  /* Start directions fade in, stay readable for about two seconds, then fade out. */
+  @keyframes toastStay{0%{opacity:0;transform:translate(-50%,18px) scale(.8)}10%{opacity:1;transform:translate(-50%,0) scale(1.04)}16%{transform:translate(-50%,0) scale(1)}84%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.96)}}
   @keyframes toastRise{0%{opacity:0;transform:translate(-50%,18px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.04)}100%{opacity:0;transform:translate(-50%,-48px) scale(.96)}}
   @media(max-width:600px){
     .level-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.level-btn{min-height:118px;border-radius:18px}.level-btn .num{font-size:48px}
@@ -896,7 +898,7 @@
     content:"\21BB";
     display:block;
     font-family:Arial,sans-serif;
-    font-size:29px;
+    font-size:25px;
     font-weight:700;
     line-height:1;
     transform:translateY(-1px) rotate(100deg);
@@ -2026,7 +2028,8 @@
     background:rgba(var(--lv),.7); box-shadow:0 0 8px rgba(var(--lv),.3);
   }
   /* Open levels: the number takes the difficulty color. Locked levels keep the white number. */
-  #screen-levels[data-diff] .level-btn:not(.locked) .num{
+  /* Only the level being worked on gets the difficulty color. The other numbers stay white. */
+  #screen-levels[data-diff] .level-btn.current .num{
     color:rgb(var(--lv));
     text-shadow:0 2px 0 #210b2b,0 0 9px rgba(var(--lv),.3);
   }
@@ -2055,11 +2058,48 @@
     transform:translateY(-2px); filter:brightness(1.15);
     box-shadow:inset 0 1px 0 rgba(255,244,255,.16),0 4px 0 #090216,0 0 13px rgba(176,108,255,.5),0 0 25px rgba(126,55,214,.24)!important;
   }
+  /* Unlit pumpkins on the level tiles are a clean neutral gray, with no tint from the level color. */
+  #screen-levels .level-btn .rating-pumpkin.empty{ filter:grayscale(1) brightness(.8) contrast(1.05); opacity:.72; }
+  /* Level-page back button sits a little further right, so it lines up better with the level tiles. */
+  #screen-levels .topbar #levelsBack{ margin-left:12px; }
+  /* The "Choose a Level" title glows in the level's color. */
+  #screen-levels[data-diff] #levelsTitle{
+    color:#f2fcff!important;
+    animation:levelTitlePulse 2.4s ease-in-out infinite;
+  }
+  @keyframes levelTitlePulse{
+    0%,100%{ text-shadow:0 2px 0 #210b2b, 0 0 6px rgb(var(--lv)), 0 0 14px rgba(var(--lv),.45); }
+    50%{ text-shadow:0 2px 0 #210b2b, 0 0 12px rgb(var(--lv)), 0 0 28px rgba(var(--lv),.85); }
+  }
+  /* Back buttons take the level's color: a tinted plum button with a colored ring and glow. */
+  #screen-levels[data-diff] #levelsBack{
+    border:0!important; color:#f2fcff!important;
+    background:linear-gradient(180deg,rgba(var(--lv),.3),rgba(10,4,22,.92))!important;
+    box-shadow:0 0 12px rgba(var(--lv),.45),0 4px 0 #090216!important;
+  }
+  /* The game screen uses the same level colors as the level page. */
+  #screen-game[data-diff="easy"]{--lv:255,184,77;}
+  #screen-game[data-diff="medium"]{--lv:56,239,244;}
+  #screen-game[data-diff="hard"]{--lv:231,69,244;}
+  /* Game-screen buttons (back, sound, restart, info) use the same purple on every difficulty. */
+  #screen-game .game-controls-row button{
+    border:0!important; color:#f2fcff!important;
+    background:linear-gradient(180deg,rgba(126,33,236,.42),rgba(10,4,22,.92))!important;
+    box-shadow:0 0 12px rgba(126,33,236,.5),0 4px 0 #090216!important;
+  }
+  #screen-game .game-controls-row button:hover, #screen-game .game-controls-row button:focus-visible{
+    box-shadow:0 0 18px rgba(176,108,255,.7),0 0 30px rgba(126,33,236,.3),0 4px 0 #090216!important;
+  }
   /* The game board sits directly on the background: no dark panel behind the maze. */
   #canvasWrapper{ background:none!important; box-shadow:none!important; border:0!important; }
   #mazeCanvas{ background:transparent!important; box-shadow:none!important; }
   /* Level numbers and the page title use the same white as the home page. */
+  /* Numbers: gray for levels not completed yet, white for completed levels. The level being worked on is colored above. */
   #screen-levels[data-diff] .level-btn .num{
+    color:#bcb8ca;
+    text-shadow:0 2px 0 #210b2b,0 0 9px rgba(188,184,202,.22);
+  }
+  #screen-levels[data-diff] .level-btn.done .num{
     color:#f2fcff;
     text-shadow:0 2px 0 #210b2b,0 0 9px rgba(242,252,255,.26);
   }
@@ -3147,8 +3187,10 @@
   }
   /* Temporary, for review: every level is unlocked. Set to false to restore the normal level locks. */
   const UNLOCK_ALL=false;
+  /* Temporary, for review: every Medium level is unlocked. Set to false to restore the normal locks. */
+  const UNLOCK_MEDIUM=false;
   function isLevelUnlocked(diffKey, levelNum){
-    if(UNLOCK_ALL||levelNum===1) return true;
+    if(UNLOCK_ALL||levelNum===1||(UNLOCK_MEDIUM&&diffKey==='medium')) return true;
     const p = loadProgress();
     const prev = p[diffKey] && p[diffKey][levelNum-1];
     return !!(prev && prev.completed && (prev.bestStars||0) >= 2);
@@ -3297,6 +3339,9 @@
   function showScreen(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
+    /* The mytrickortreat.com logo shows on the main page only. */
+    const siteFooter=document.querySelector('footer.foot');
+    if(siteFooter) siteFooter.style.display = id==='screen-menu' ? '' : 'none';
     currentScreen = id;
     setAmbient(id==='screen-game');
     if(id!=='screen-game'){
@@ -3341,7 +3386,9 @@
       const unlocked = isLevelUnlocked(selectedDiff, i);
       const rec = progress[selectedDiff] && progress[selectedDiff][i];
       const btn = document.createElement('button');
-      btn.className = 'level-btn' + (unlocked?'':' locked') + (rec && rec.completed?' done':'');
+      /* The level the player is on: the first unlocked level that isn't finished yet. */
+      const isCurrent = unlocked && !(rec && rec.completed) && !grid.querySelector('.level-btn.current');
+      btn.className = 'level-btn' + (unlocked?'':' locked') + (rec && rec.completed?' done':'') + (isCurrent?' current':'');
       let bottomHtml;
       if(rec && rec.completed){
         bottomHtml = `<div class="stars">${starsMarkup(rec.bestStars||1, 3)}</div>`;
@@ -3363,6 +3410,7 @@
   function startLevel(diffKey, levelNum){
     currentDiff = diffKey;
     currentLevelNum = levelNum;
+    document.getElementById('screen-game').dataset.diff = diffKey; /* colors the back button for this difficulty */
     level = buildLevel(diffKey, levelNum);
     player = level.start;
     ball={x:player.c+.5,y:player.r+.5,vx:0,vy:0};
