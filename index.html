@@ -1578,6 +1578,146 @@
   }
   #starTargets{display:none!important;}
   #gameInfoModal .win-card::before{display:none;}
+
+  /* Difficulty uses one plum system: the maze badge becomes the visual cue. */
+  #screen-menu .diff-btn[data-diff]{
+    --tier-color:#cfa6ff;
+    --tier-glow:rgba(207,166,255,.42);
+    --tier-ring:rgba(207,166,255,.18);
+  }
+  #screen-menu .diff-btn[data-diff="easy"]{
+    --tier-color:#cdb5ff;
+    --tier-glow:rgba(205,181,255,.34);
+    --tier-ring:rgba(205,181,255,.13);
+  }
+  #screen-menu .diff-btn[data-diff="medium"]{
+    --tier-color:#b978ff;
+    --tier-glow:rgba(185,120,255,.48);
+    --tier-ring:rgba(185,120,255,.2);
+  }
+  #screen-menu .diff-btn[data-diff="hard"]{
+    --tier-color:#dc72ee;
+    --tier-glow:rgba(220,114,238,.58);
+    --tier-ring:rgba(220,114,238,.26);
+  }
+  #screen-menu .diff-btn[data-diff] .label{
+    color:#fff5df;
+    text-shadow:0 2px 0 #1a0b28,0 0 7px rgba(255,245,223,.18);
+  }
+  #screen-menu .diff-btn .icon-badge{
+    color:var(--tier-color);
+    border-color:var(--tier-color);
+    box-shadow:0 0 8px var(--tier-glow),0 0 18px var(--tier-ring);
+  }
+  #screen-menu .diff-btn[data-diff="medium"] .icon-badge{
+    box-shadow:0 0 8px var(--tier-glow),0 0 18px var(--tier-ring),0 0 30px rgba(185,120,255,.1);
+  }
+  #screen-menu .diff-btn[data-diff="hard"] .icon-badge{
+    box-shadow:0 0 9px var(--tier-glow),0 0 20px var(--tier-ring),0 0 35px rgba(220,114,238,.15);
+  }
+  #screen-menu .diff-btn .icon-badge svg{
+    filter:drop-shadow(0 0 3px var(--tier-glow));
+  }
+  #screen-menu .diff-btn .chevron{
+    color:#c69aff;
+    text-shadow:0 0 6px rgba(198,154,255,.5);
+  }
+  #screen-menu .diff-btn:hover,
+  #screen-menu .diff-btn:active,
+  #screen-menu .diff-btn:focus-visible{
+    box-shadow:inset 0 1px 0 rgba(255,244,232,.15),0 5px 12px rgba(0,0,0,.58),0 0 14px var(--tier-ring),0 0 25px rgba(126,55,214,.14);
+  }
+
+  /* Warmer Halloween accents while preserving the maze-icon artwork. */
+  #screen-menu .diff-btn{
+    background:linear-gradient(145deg,#301742 0%,#211034 50%,#100717 100%);
+  }
+  #screen-menu .diff-btn[data-diff="easy"]{
+    --tier-color:#a8f06a;
+    --tier-glow:rgba(168,240,106,.58);
+    --tier-ring:rgba(105,190,68,.24);
+  }
+  #screen-menu .diff-btn[data-diff="medium"]{
+    --tier-color:#c878ff;
+    --tier-glow:rgba(200,120,255,.5);
+    --tier-ring:rgba(153,67,235,.21);
+  }
+  #screen-menu .diff-btn[data-diff="hard"]{
+    --tier-color:#ff526c;
+    --tier-glow:rgba(255,82,108,.54);
+    --tier-ring:rgba(215,34,70,.23);
+  }
+  #screen-menu .diff-btn[data-diff] .label{
+    color:#fff4e8;
+    text-shadow:0 2px 0 #210b2b,0 0 7px rgba(255,244,232,.24);
+  }
+  #screen-menu .diff-btn .chevron{
+    color:var(--tier-color);
+    text-shadow:0 0 7px var(--tier-glow);
+  }
+  #screen-menu .diff-btn:hover,
+  #screen-menu .diff-btn:active,
+  #screen-menu .diff-btn:focus-visible{
+    box-shadow:inset 0 1px 0 rgba(255,239,207,.16),0 5px 12px rgba(0,0,0,.6),0 0 14px var(--tier-ring),0 0 26px var(--tier-glow);
+  }
+  #screen-menu .diff-btn[data-diff="medium"]{
+    --tier-color:#ff526c;
+    --tier-glow:rgba(255,82,108,.54);
+    --tier-ring:rgba(215,34,70,.23);
+  }
+  #screen-menu .diff-btn[data-diff="hard"]{
+    --tier-color:#c878ff;
+    --tier-glow:rgba(200,120,255,.5);
+    --tier-ring:rgba(153,67,235,.21);
+  }
+  #screen-menu .diff-btn[data-diff="medium"] .icon-badge{
+    box-shadow:0 0 8px var(--tier-glow),0 0 18px var(--tier-ring),0 0 30px rgba(255,82,108,.1);
+  }
+  #screen-menu .diff-btn[data-diff="hard"] .icon-badge{
+    box-shadow:0 0 9px var(--tier-glow),0 0 20px var(--tier-ring),0 0 35px rgba(200,120,255,.15);
+  }
+  .title-text span:last-child{
+    color:#f2fcff!important;
+    -webkit-text-fill-color:#f2fcff!important;
+    text-shadow:1.5px 1.5px 0 #4a175f,-1px -1px 0 rgba(242,252,255,.94),0 0 8px rgba(56,239,244,.46),0 0 22px rgba(57,136,245,.36),0 0 38px rgba(53,94,190,.28);
+  }
+  #screen-menu .diff-btn[data-diff] .label{
+    color:#f2fcff;
+    text-shadow:0 2px 0 #210b2b,0 0 7px rgba(242,252,255,.25);
+  }
+  #screen-menu .diff-btn[data-diff="easy"]{
+    --tier-color:#81ed43;
+    --tier-glow:rgba(129,237,67,.58);
+    --tier-ring:rgba(76,175,56,.24);
+  }
+  #screen-menu .diff-btn[data-diff="medium"]{
+    --tier-color:#38eff4;
+    --tier-glow:rgba(56,239,244,.58);
+    --tier-ring:rgba(30,181,196,.23);
+  }
+  #screen-menu .diff-btn[data-diff="hard"]{
+    --tier-color:#e745f4;
+    --tier-glow:rgba(231,69,244,.56);
+    --tier-ring:rgba(170,41,193,.24);
+  }
+  #screen-menu .diff-btn[data-diff="medium"] .icon-badge{
+    box-shadow:0 0 8px var(--tier-glow),0 0 18px var(--tier-ring),0 0 30px rgba(56,239,244,.12);
+  }
+  #screen-menu .diff-btn[data-diff="hard"] .icon-badge{
+    box-shadow:0 0 9px var(--tier-glow),0 0 20px var(--tier-ring),0 0 35px rgba(231,69,244,.15);
+  }
+  /* Crisp blue backing restores the layered Escape treatment. */
+  .title-text span:last-child{
+    color:#f2fcff!important;
+    -webkit-text-fill-color:#f2fcff!important;
+    -webkit-text-stroke:0;
+    text-shadow:2px 3px 0 #238cf1,2px 5px 0 #1b5fb9,-1px -1px 0 rgba(242,252,255,.94),0 0 10px rgba(56,239,244,.68),0 0 24px rgba(57,136,245,.42);
+  }
+  #screen-menu .diff-btn:hover,
+  #screen-menu .diff-btn:active,
+  #screen-menu .diff-btn:focus-visible{
+  box-shadow:inset 0 1px 0 rgba(255,239,207,.16),0 5px 12px rgba(0,0,0,.6),0 0 11.3px var(--tier-ring),0 0 21.1px var(--tier-glow);
+  }
 </style>
 </head>
 <body>
